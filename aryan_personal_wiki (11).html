@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalantesh Art Gallery - Secure Transaction</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial, sans-serif;
+background:linear-gradient(135deg,#000000,#1a1a1a,#333300);
+color:white;
+text-align:center;
+}
+
+header{
+background:linear-gradient(90deg,#ffcc00,#ffaa00);
+padding:30px;
+color:black;
+}
+
+.slider{
+position:relative;
+max-width:750px;
+margin:40px auto;
+}
+
+.slide-card{
+display:none;
+background:#111;
+padding:20px;
+border-radius:20px;
+box-shadow:0 20px 40px rgba(0,0,0,0.7);
+}
+
+.slide-card img{
+width:100%;
+max-height:450px;
+object-fit:contain;
+border-radius:15px;
+}
+
+.slide-card.active{display:block;}
+
+button{
+padding:10px 20px;
+margin-top:15px;
+border:none;
+border-radius:25px;
+cursor:pointer;
+font-weight:bold;
+background:linear-gradient(45deg,#ffcc00,#ffaa00);
+}
+
+form{
+max-width:600px;
+margin:40px auto;
+background:#111;
+padding:20px;
+border-radius:20px;
+display:none;
+}
+
+input,textarea,select{
+width:100%;
+padding:10px;
+margin-top:10px;
+border-radius:10px;
+border:none;
+}
+
+footer{
+background:#000;
+padding:20px;
+margin-top:50px;
+}
+
+#uploadSection{display:none;}
+
+.status-box{
+margin-top:15px;
+padding:10px;
+border-radius:10px;
+background:#222;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Kalantesh Art Gallery</h1>
+<p>Secure Painting Transaction System</p>
+</header>
+
+<div class="slider">
+<div id="slidesContainer"></div>
+</div>
+
+<section id="uploadSection">
+<h2>Owner Upload Panel</h2>
+<input type="text" id="title" placeholder="Painting Title">
+<input type="number" id="price" placeholder="Price (₹)">
+<textarea id="description" placeholder="Description"></textarea>
+<input type="file" id="imageUpload" accept="image/*">
+<button onclick="uploadPainting()">Upload Painting</button>
+</section>
+
+<form id="buyerForm">
+<h2>Buyer Transaction Form</h2>
+<input type="text" id="buyerName" placeholder="Full Name" required>
+<input type="text" id="buyerAddress" placeholder="Full Address" required>
+<input type="tel" id="buyerContact" placeholder="Contact Number" required>
+<select id="paymentMethod">
+<option value="">Select Payment Method</option>
+<option>UPI</option>
+<option>Bank Transfer</option>
+<option>Cash on Delivery</option>
+</select>
+<textarea id="buyerQuery" placeholder="Any queries?"></textarea>
+<button type="button" onclick="submitOrder()">Send Order Request</button>
+<div class="status-box" id="orderStatus"></div>
+</form>
+
+<footer>
+<p>© 2026 Kalantesh Art Gallery | Contact: 9860767339</p>
+</footer>
+
+<script>
+const ownerPassword="9860767339aryan";
+const user=prompt("Enter Owner Password (Leave blank if buyer):");
+if(user===ownerPassword){
+document.getElementById("uploadSection").style.display="block";
+}
+
+let paintings=[];
+let selectedPainting=null;
+
+function uploadPainting(){
+const title=document.getElementById("title").value;
+const price=document.getElementById("price").value;
+const desc=document.getElementById("description").value;
+const imgFile=document.getElementById("imageUpload").files[0];
+
+if(!title||!price||!imgFile){alert("Fill all required fields");return;}
+
+const reader=new FileReader();
+reader.onload=function(e){
+paintings.push({title,price,desc,img:e.target.result});
+renderSlides();
+};
+reader.readAsDataURL(imgFile);
+}
+
+function renderSlides(){
+const container=document.getElementById("slidesContainer");
+container.innerHTML="";
+
+paintings.forEach((p,index)=>{
+const card=document.createElement("div");
+card.className="slide-card active";
+card.innerHTML=`
+<h2>${p.title}</h2>
+<img src="${p.img}">
+<p><strong>Price:</strong> ₹${p.price}</p>
+<p>${p.desc}</p>
+<button onclick="buyPainting(${index})">Buy Now</button>
+`;
+container.appendChild(card);
+});
+}
+
+function buyPainting(index){
+selectedPainting=paintings[index];
+document.getElementById("buyerForm").style.display="block";
+window.scrollTo({top:document.getElementById("buyerForm").offsetTop,behavior:"smooth"});
+}
+
+function submitOrder(){
+const name=document.getElementById("buyerName").value;
+const address=document.getElementById("buyerAddress").value;
+const contact=document.getElementById("buyerContact").value;
+const payment=document.getElementById("paymentMethod").value;
+const query=document.getElementById("buyerQuery").value;
+
+if(!name||!address||!contact||!payment){alert("Fill all required details");return;}
+
+// Simulated Transaction Flow
+let orderID="ORD"+Math.floor(Math.random()*100000);
+
+let message=`New Order Request\n
+Order ID: ${orderID}\nPainting: ${selectedPainting.title}\nPrice: ₹${selectedPainting.price}\nBuyer: ${name}\nAddress: ${address}\nContact: ${contact}\nPayment Method: ${payment}\nQuery: ${query}\n\nPlease send payment details.`;
+
+window.open(`https://wa.me/9860767339?text=${encodeURIComponent(message)}`,'_blank');
+
+// Show transaction status
+let statusBox=document.getElementById("orderStatus");
+statusBox.innerHTML=`
+<p>✅ Order Sent Successfully</p>
+<p>🆔 Order ID: <strong>${orderID}</strong></p>
+<p>📞 Seller will contact you for payment details.</p>
+<p>💬 After payment confirmation, painting will be shipped to your address.</p>
+`;
+
+}
+</script>
+
+</body>
+</html>
